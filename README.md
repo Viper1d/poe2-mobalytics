@@ -126,6 +126,11 @@ POE2_NO_WEBENGINE=1 omarchy agent look app --language ar --keys "Ctrl+Shift+B" -
 
 ## Changelog
 
+### v0.1.1 — 2026-12-22
+- Hidden the top toolbar by default for a cleaner, frameless view (`Ctrl+B` toggles it; `Ctrl+L` reveals and focuses the address bar).
+- Overlaid the 2px accent load progress bar onto the top edge of the content area so there is no gap when the toolbar is hidden.
+- Updated `preview.png` and shortcut documentation to reflect the frameless default.
+
 ### v0.1.0 — 2026-12-22
 - Initial release built with Qt Quick + Qt WebEngine following Omarchy app conventions.
 - Synchronous C++ `QQuickWebEngineProfile` initialization (prevents Qt 6.9+ QML deprecation warnings and `WebEngineProfilePrototype` null-profile crashes).
