@@ -420,7 +420,7 @@ void Backend::loadState() {
     if (const auto zoom = obj.value("zoomFactor"); zoom.isDouble())
         m_zoomFactor = roundZoom(zoom.toDouble(1.0));
     if (const auto bar = obj.value("toolbarVisible"); bar.isBool())
-        m_toolbarVisible = bar.toBool(true);
+        m_toolbarVisible = bar.toBool(false);
     if (const auto sync = obj.value("syncColorScheme"); sync.isBool())
         m_syncColorScheme = sync.toBool(true);
 

@@ -217,7 +217,7 @@ private slots:
             QCOMPARE(backend.zoomFactor(), 0.9);
 
             backend.toggleToolbar();
-            QVERIFY(!backend.toolbarVisible());
+            QVERIFY(backend.toolbarVisible());
             backend.toggleSyncColorScheme();
             QVERIFY(!backend.syncColorScheme());
         }
@@ -225,7 +225,7 @@ private slots:
         Backend reloaded(stateFile, false);
         QCOMPARE(reloaded.bookmarks().size(), 2);
         QCOMPARE(reloaded.zoomFactor(), 0.9);
-        QVERIFY(!reloaded.toolbarVisible());
+        QVERIFY(reloaded.toolbarVisible());
         QVERIFY(!reloaded.syncColorScheme());
         QVERIFY(reloaded.removeBookmark("https://mobalytics.gg/poe-2/builds"));
         QCOMPARE(reloaded.bookmarks().size(), 1);
@@ -471,14 +471,14 @@ private slots:
         QTest::keyClick(window, Qt::Key_Escape);
         QTRY_VERIFY(!findBar->isVisible());
 
-        // Toggle toolbar visibility with Ctrl+B.
+        // Toolbar starts hidden for a clean frameless view; Ctrl+B toggles it.
         auto *toolbar = item(window->contentItem(), "toolbar");
         QVERIFY(toolbar);
-        QVERIFY(toolbar->isVisible());
-        QTest::keyClick(window, Qt::Key_B, Qt::ControlModifier);
-        QTRY_VERIFY(!toolbar->isVisible());
+        QVERIFY(!toolbar->isVisible());
         QTest::keyClick(window, Qt::Key_B, Qt::ControlModifier);
         QTRY_VERIFY(toolbar->isVisible());
+        QTest::keyClick(window, Qt::Key_B, Qt::ControlModifier);
+        QTRY_VERIFY(!toolbar->isVisible());
 
         // Show and dismiss shortcuts popup with F1 and Escape.
         auto *help = window->findChild<QObject *>("help");

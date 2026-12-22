@@ -359,27 +359,6 @@ ApplicationWindow {
                 }
             }
 
-            // Thin accent progress indicator along the top edge of the content.
-            Item {
-                Layout.fillWidth: true
-                Layout.preferredHeight: 2
-
-                Rectangle {
-                    anchors.fill: parent
-                    color: "transparent"
-                }
-
-                Rectangle {
-                    visible: backend.loading && backend.loadProgress > 0 && backend.loadProgress < 100
-                    height: parent.height
-                    width: parent.width * (backend.loadProgress / 100.0)
-                    color: theme.accent
-                    Behavior on width {
-                        NumberAnimation { duration: 120; easing.type: Easing.OutCubic }
-                    }
-                }
-            }
-
             // Inline find bar toggled with Ctrl+F.
             Rectangle {
                 id: findBar
@@ -489,6 +468,21 @@ ApplicationWindow {
                     active: backend.webEngineEnabled
                     source: "qrc:/WebViewPane.qml"
                     onLoaded: win.webView.windowRef = win
+                }
+
+                // Thin accent progress indicator overlaid along the top edge so
+                // hiding the toolbar leaves zero empty spacer strip above the page.
+                Rectangle {
+                    anchors.top: parent.top
+                    anchors.left: parent.left
+                    height: 2
+                    z: 5
+                    visible: backend.loading && backend.loadProgress > 0 && backend.loadProgress < 100
+                    width: parent.width * (backend.loadProgress / 100.0)
+                    color: theme.accent
+                    Behavior on width {
+                        NumberAnimation { duration: 120; easing.type: Easing.OutCubic }
+                    }
                 }
 
                 // Shown when running in offscreen/test mode without WebEngine.

@@ -122,7 +122,7 @@ private:
     int m_loadProgress = 0;
     QString m_loadError;
     double m_zoomFactor = 1.0;
-    bool m_toolbarVisible = true;
+    bool m_toolbarVisible = false;
     bool m_syncColorScheme = true;
     QVariantList m_bookmarks;
     QString m_notice;

@@ -83,7 +83,7 @@ All shortcuts avoid single bare keys so typing inside website search boxes is ne
 | `Ctrl+F` | Find in page |
 | `Ctrl+D` | Bookmark or remove current page |
 | `Ctrl+Shift+B` | Show or hide bookmarks drawer |
-| `Ctrl+B` | Show or hide toolbar (zen mode) |
+| `Ctrl+B` | Show or hide toolbar (hidden by default) |
 | `Ctrl++` / `Ctrl+-` / `Ctrl+0` | Zoom in, out, or reset |
 | `Ctrl+Shift+T` | Toggle system theme sync |
 | `Ctrl+Shift+C` | Copy current URL |
