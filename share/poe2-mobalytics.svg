@@ -1,20 +1,29 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <title>PoE 2 Mobalytics</title>
+  <desc>A bold amber diamond emblem with Roman numeral II cut out, in the theme's colors, with a hard shadow.</desc>
   <defs>
-    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#1b1d1f"/>
-      <stop offset="100%" stop-color="#0b0c0d"/>
+    <linearGradient id="main" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#e68e0d"/>
+      <stop offset="1" stop-color="#e6a94f"/>
     </linearGradient>
-    <linearGradient id="gold" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#fde047"/>
-      <stop offset="50%" stop-color="#e68e0d"/>
-      <stop offset="100%" stop-color="#92623a"/>
-    </linearGradient>
+    <!-- Single compound path so the Roman numeral II punches out cleanly in every renderer. -->
+    <path id="gem" fill-rule="evenodd" d="
+      M256 84
+      C263 84 269 87 274 92
+      L420 238
+      C430 248 430 264 420 274
+      L274 420
+      C264 430 248 430 238 420
+      L92 274
+      C82 264 82 248 92 238
+      L238 92
+      C243 87 249 84 256 84 Z
+      M186 196 H238 V216 H225 V296 H238 V316 H186 V296 H199 V216 H186 Z
+      M274 196 H326 V216 H313 V296 H326 V316 H274 V296 H287 V216 H274 Z
+    "/>
   </defs>
-  <rect x="8" y="8" width="240" height="240" rx="44" fill="url(#bg)" stroke="#36393e" stroke-width="4"/>
-  <path d="M128 34 L212 128 L128 222 L44 128 Z" fill="none" stroke="url(#gold)" stroke-width="10" stroke-linejoin="round"/>
-  <path d="M128 56 L190 128 L128 200 L66 128 Z" fill="#101112" stroke="#e68e0d" stroke-width="2" stroke-opacity="0.45"/>
-  <path d="M98 92 H122 V102 H115 V154 H122 V164 H98 V154 H105 V102 H98 Z" fill="url(#gold)"/>
-  <path d="M134 92 H158 V102 H151 V154 H158 V164 H134 V154 H141 V102 H134 Z" fill="url(#gold)"/>
-  <circle cx="128" cy="34" r="7" fill="#fde047"/>
-  <circle cx="128" cy="222" r="7" fill="#e68e0d"/>
+  <g transform="translate(256 256) scale(1.2) translate(-256 -256)">
+    <use href="#gem" fill="#070809" transform="translate(0 8)"/>
+    <use href="#gem" fill="url(#main)"/>
+  </g>
 </svg>
