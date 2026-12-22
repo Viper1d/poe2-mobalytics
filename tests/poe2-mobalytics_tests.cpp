@@ -268,6 +268,8 @@ private slots:
         QVERIFY(onScript.contains("omarchy-adblock-style"));
         QVERIFY(onScript.contains("challenge-running"));
         QVERIFY(onScript.contains("ADVERTISEMENT"));
+        QVERIFY(onScript.contains("REMOVE ALL ADS"));
+        QVERIFY(onScript.contains("collapseEmptyParents"));
         const QString offScript = AdBlocker::cosmeticScript(false);
         QVERIFY(offScript.contains(".remove()"));
 
@@ -476,6 +478,7 @@ private slots:
         engine.rootContext()->setContextProperty("translator", &translator);
         engine.rootContext()->setContextProperty("theme", &theme);
         engine.rootContext()->setContextProperty("backend", &backend);
+        engine.rootContext()->setContextProperty("webProfile", nullptr);
         engine.load(QUrl("qrc:/Main.qml"));
         QVERIFY(!engine.rootObjects().isEmpty());
         auto *window = qobject_cast<QQuickWindow *>(engine.rootObjects().first());

@@ -128,6 +128,11 @@ POE2_NO_WEBENGINE=1 omarchy agent look app --language ar --keys "Ctrl+Shift+B" -
 
 ## Changelog
 
+### v0.1.2 — 2026-12-22
+- Added a built-in network-level and cosmetic ad blocker (`Ctrl+Shift+A`, on by default), blocking major ad, header-bidding, and tracker domains before they load while keeping `mobalytics.gg`, Cloudflare checks, and sign-in hosts untouched.
+- Collapsed Mobalytics' empty `ADVERTISEMENT` / `Remove all ads` fallback cards and side rails cleanly (including empty rail wrappers) and re-applied cosmetic/theme scripts across SPA route transitions.
+- Added a defensive `webProfile !== null` guard on `webLoader.active` against `QQuickWebEngineView::setProfile(nullptr)`.
+
 ### v0.1.1 — 2026-12-22
 - Hidden the top toolbar by default for a cleaner, frameless view (`Ctrl+B` toggles it; `Ctrl+L` reveals and focuses the address bar).
 - Overlaid the 2px accent load progress bar onto the top edge of the content area so there is no gap when the toolbar is hidden.

@@ -484,7 +484,7 @@ ApplicationWindow {
                 Loader {
                     id: webLoader
                     anchors.fill: parent
-                    active: backend.webEngineEnabled
+                    active: backend.webEngineEnabled && webProfile !== null
                     source: "qrc:/WebViewPane.qml"
                     onLoaded: win.webView.windowRef = win
                 }

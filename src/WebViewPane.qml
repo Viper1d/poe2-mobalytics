@@ -83,7 +83,13 @@ Item {
         settings.forceDarkMode: false
         settings.errorPageEnabled: false
 
-        onUrlChanged: backend.reportUrl(url)
+        onUrlChanged: {
+            backend.reportUrl(url)
+            if (!loading) {
+                pane.applyThemeBridge()
+                pane.applyAdBlock()
+            }
+        }
         onTitleChanged: backend.reportTitle(title)
         onCanGoBackChanged: backend.setCanGoBack(canGoBack)
         onCanGoForwardChanged: backend.setCanGoForward(canGoForward)
