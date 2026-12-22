@@ -1,0 +1,15 @@
+[Desktop Entry]
+Type=Application
+Name=PoE 2 Mobalytics
+Name[da]=PoE 2 Mobalytics
+Name[ar]=PoE 2 Mobalytics
+Comment=Path of Exile 2 builds and guides from Mobalytics
+Comment[da]=Path of Exile 2-builds og guides fra Mobalytics
+Comment[ar]=أدلة وبناءات Path of Exile 2 من Mobalytics
+Exec=poe2-mobalytics %u
+Icon=poe2-mobalytics
+Terminal=false
+Categories=Game;Utility;Network;
+Keywords=poe2;poe;mobalytics;path of exile;builds;guides;
+StartupWMClass=poe2-mobalytics
+StartupNotify=true
