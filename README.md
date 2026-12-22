@@ -1,16 +1,78 @@
 # PoE 2 Mobalytics
 
-A lightweight Omarchy desktop app wrapping [mobalytics.gg/poe-2](https://mobalytics.gg/poe-2) in a Qt Quick + Qt WebEngine window that follows your system theme, light/dark mode, Hyprland window rounding, font size, and language live.
+A lightweight, keyboard-first Omarchy desktop app wrapping [mobalytics.gg/poe-2](https://mobalytics.gg/poe-2) in a native C++ / Qt Quick + Qt WebEngine window that follows your system's look, feel, and language live.
+
+![PoE 2 Mobalytics](preview.png)
 
 ## Features
 
-- Persistent WebEngine profile (cookies, sessions, and local storage live under `~/.local/share/poe2-mobalytics/webengine`).
-- Live Omarchy theme sync: palette, light/dark mode, Hyprland `decoration:rounding`, and `[font] base-size`.
-- Minimal scoped scrollbar and `color-scheme` CSS bridge for `mobalytics.gg` (skips challenge pages and leaves item rarity colors untouched; toggleable with `Ctrl+Shift+T`).
-- Bookmarks drawer saved atomically with `QSaveFile`, inline find-in-page bar, zoom controls, and zen/fullscreen modes.
-- Full English, Danish, and Arabic (RTL) translations following `~/.config/omarchy/language`.
+- **Native Omarchy integration** — Follows `~/.local/state/omarchy/current/theme/colors.toml` (palette and light/dark mode), Hyprland's `decoration:rounding`, and `[font] base-size` from `~/.config/omarchy/shell.toml` live via file watchers and Hyprland's `configreloaded` socket event (no polling).
+- **Persistent browser session** — Uses a dedicated disk-backed `QQuickWebEngineProfile` so logins, cookies, and local storage persist between launches under `~/.local/share/poe2-mobalytics/webengine`.
+- **Subtle site theming** — Syncs `QStyleHints::setColorScheme` and injects a minimal, scoped scrollbar and `color-scheme` CSS bridge on `mobalytics.gg`. Skips Cloudflare challenge pages and leaves item rarity colors untouched. Toggle anytime with `Ctrl+Shift+T`.
+- **Fast navigation & tools** — Framed address bar (strictly validated `http`/`https` only), inline find-in-page bar, slide-over bookmarks drawer saved atomically with `QSaveFile`, zoom controls (`50%`–`200%`), error overlay with retry/browser fallback, and zen/fullscreen modes.
+- **Smart link handling** — Keeps `mobalytics.gg` and common sign-in/auth hosts inside the app; opens unrelated external links in your default browser.
+- **Multilingual & RTL ready** — Follows `~/.config/omarchy/language` live with full English, Danish, and Arabic (mirrored RTL layout) catalogs.
+- **Omarchy-style icon** — Flat, borderless amber diamond emblem matching Omarchy's launcher icon style.
 
-## Shortcuts
+## Requirements
+
+On Omarchy, most dependencies are preinstalled. For a fresh Arch Linux setup:
+
+```bash
+omarchy pkg add base-devel cmake qt6-base qt6-declarative qt6-svg qt6-wayland qt6-webengine
+```
+
+*(Or with `pacman -S --needed base-devel cmake qt6-base qt6-declarative qt6-svg qt6-wayland qt6-webengine`.)*
+
+## Install
+
+Clone the repository, build, and install into `~/.local`:
+
+```bash
+git clone https://github.com/Viper1d/poe2-mobalytics.git
+cd poe2-mobalytics
+bin/build
+cmake --install build --prefix ~/.local
+```
+
+Optional: refresh your icon cache so the launcher picks up the icon immediately:
+
+```bash
+gtk-update-icon-cache -f -t ~/.local/share/icons/hicolor
+```
+
+Launch **PoE 2 Mobalytics** from the app launcher (`Super + Space`), or run `poe2-mobalytics` from a terminal. You can also pass a starting URL directly:
+
+```bash
+poe2-mobalytics https://mobalytics.gg/poe-2/builds
+```
+
+## Update
+
+```bash
+cd poe2-mobalytics
+git pull
+bin/build
+cmake --install build --prefix ~/.local
+```
+
+## Uninstall
+
+```bash
+cd poe2-mobalytics
+xargs rm -f < build/install_manifest.txt
+gtk-update-icon-cache -f -t ~/.local/share/icons/hicolor
+```
+
+To also remove saved cookies, cache, and bookmarks:
+
+```bash
+rm -rf ~/.local/share/poe2-mobalytics ~/.cache/poe2-mobalytics
+```
+
+## Keyboard Shortcuts
+
+All shortcuts avoid single bare keys so typing inside website search boxes is never hijacked.
 
 | Keys | Action |
 |------|--------|
@@ -20,23 +82,58 @@ A lightweight Omarchy desktop app wrapping [mobalytics.gg/poe-2](https://mobalyt
 | `Alt+Home` | Go to PoE 2 Home |
 | `Ctrl+F` | Find in page |
 | `Ctrl+D` | Bookmark or remove current page |
-| `Ctrl+Shift+B` | Show or hide bookmarks |
-| `Ctrl+B` | Show or hide toolbar |
+| `Ctrl+Shift+B` | Show or hide bookmarks drawer |
+| `Ctrl+B` | Show or hide toolbar (zen mode) |
 | `Ctrl++` / `Ctrl+-` / `Ctrl+0` | Zoom in, out, or reset |
 | `Ctrl+Shift+T` | Toggle system theme sync |
 | `Ctrl+Shift+C` | Copy current URL |
-| `Ctrl+Shift+O` | Open in default browser |
+| `Ctrl+Shift+O` | Open current page in default browser |
 | `F11` | Toggle fullscreen |
-| `F1` / `Ctrl+?` | Show or hide the shortcuts |
+| `F1` / `Ctrl+?` | Show or hide shortcuts overlay |
 | `Escape` | Close overlay, exit find/fullscreen, or return focus to page |
 | `Ctrl+Q` / `Ctrl+W` | Quit |
 
-## Build & Test
+## Data & Configuration
+
+| Path | Purpose |
+|------|---------|
+| `~/.local/share/poe2-mobalytics/state.json` | Saved bookmarks, zoom level, toolbar visibility, and theme-sync toggle (written atomically) |
+| `~/.local/share/poe2-mobalytics/webengine/` | Persistent cookies, local storage, and site session |
+| `~/.cache/poe2-mobalytics/webengine/` | HTTP and shader cache |
+
+Set `POE2_NO_WEBENGINE=1` to launch only the native QML shell without initializing Chromium (useful for theme/layout testing).
+
+## Development & Testing
 
 ```bash
-bin/build
+# Lint QML
+/usr/lib/qt6/bin/qmllint --unqualified disable src/*.qml
+
+# Build and run the offscreen test suite (17 tests)
 bin/test
-cmake --install build --prefix ~/.local
+
+# Inspect UI offscreen across themes and languages
+POE2_NO_WEBENGINE=1 omarchy agent look app --size 1280x820 -- ./build/poe2-mobalytics
+POE2_NO_WEBENGINE=1 omarchy agent look app --theme catppuccin-latte --keys "Ctrl+Shift+B Ctrl+F" -- ./build/poe2-mobalytics
+POE2_NO_WEBENGINE=1 omarchy agent look app --language da --keys "F1" -- ./build/poe2-mobalytics
+POE2_NO_WEBENGINE=1 omarchy agent look app --language ar --keys "Ctrl+Shift+B" -- ./build/poe2-mobalytics
 ```
 
-Set `POE2_NO_WEBENGINE=1` to inspect the native chrome without starting Chromium.
+## Notes
+
+- **Cloudflare verification:** `mobalytics.gg` uses Cloudflare protection. If a check appears on first launch, complete it interactively in the window — the persistent profile keeps your session across restarts.
+- **Browser alternative:** If you ever prefer a standard Chromium `--app=` window sharing your browser extensions and profile instead, you can use `omarchy webapp install "PoE 2 Mobalytics" https://mobalytics.gg/poe-2`.
+
+## Changelog
+
+### v0.1.0 — 2026-12-22
+- Initial release built with Qt Quick + Qt WebEngine following Omarchy app conventions.
+- Synchronous C++ `QQuickWebEngineProfile` initialization (prevents Qt 6.9+ QML deprecation warnings and `WebEngineProfilePrototype` null-profile crashes).
+- Live Omarchy theme, light/dark mode, Hyprland rounding, `[font] base-size`, and language sync (`en`, `da`, `ar` RTL).
+- Framed address bar and find bar, atomic `QSaveFile` bookmarks drawer, zoom controls, zen/fullscreen modes, and safe scoped scrollbar/`color-scheme` CSS bridge.
+- Flat borderless amber diamond `II` app icon matching Omarchy's launcher icon style.
+- Automated Arch Linux CI workflow with fallback dependencies prior to `omarchy-pkgs` packaging (17/17 tests passing).
+
+## License
+
+[MIT](LICENSE)
