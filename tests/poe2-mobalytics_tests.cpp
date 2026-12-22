@@ -13,6 +13,7 @@
 #include <QTemporaryDir>
 #include <QtTest>
 
+#include "adblocker.h"
 #include "backend.h"
 #include "theme.h"
 #include "translator.h"
@@ -246,6 +247,40 @@ private slots:
             QColor("#101112"), QColor("#c8cacc"), QColor("#e68e0d"), QColor("#2a2c30"), false, false);
         QVERIFY(disabled.contains(".remove()"));
         QVERIFY(!disabled.contains("color-scheme"));
+    }
+
+    void adBlockerBlocksAdsAndProtectsSite() {
+        QVERIFY(AdBlocker::shouldBlockUrl(QUrl("https://securepubads.g.doubleclick.net/gampad/ads")));
+        QVERIFY(AdBlocker::shouldBlockUrl(QUrl("https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js")));
+        QVERIFY(AdBlocker::shouldBlockUrl(QUrl("https://hb.vntsm.com/v4/live/vms/sites/example/index.js")));
+        QVERIFY(AdBlocker::shouldBlockUrl(QUrl("https://cdn.intergient.com/ramp.js")));
+        QVERIFY(AdBlocker::shouldBlockUrl(QUrl("https://c.amazon-adsystem.com/aax2/apstag.js")));
+        QVERIFY(AdBlocker::shouldBlockUrl(QUrl("https://example.org/pagead/ad.js")));
+
+        // Never block Mobalytics itself, Cloudflare checks, or sign-in hosts.
+        QVERIFY(!AdBlocker::shouldBlockUrl(QUrl("https://mobalytics.gg/poe-2")));
+        QVERIFY(!AdBlocker::shouldBlockUrl(QUrl("https://cdn.mobalytics.gg/assets/poe2/item.webp")));
+        QVERIFY(!AdBlocker::shouldBlockUrl(QUrl("https://challenges.cloudflare.com/turnstile/v0/api.js")));
+        QVERIFY(!AdBlocker::shouldBlockUrl(QUrl("https://accounts.google.com/o/oauth2/v2/auth")));
+        QVERIFY(!AdBlocker::shouldBlockUrl(QUrl("https://www.pathofexile.com/")));
+
+        const QString onScript = AdBlocker::cosmeticScript(true);
+        QVERIFY(onScript.contains("omarchy-adblock-style"));
+        QVERIFY(onScript.contains("challenge-running"));
+        QVERIFY(onScript.contains("ADVERTISEMENT"));
+        const QString offScript = AdBlocker::cosmeticScript(false);
+        QVERIFY(offScript.contains(".remove()"));
+
+        QTemporaryDir dir;
+        const QString stateFile = dir.filePath("state.json");
+        {
+            Backend backend(stateFile, false);
+            QVERIFY(backend.adBlockEnabled());
+            backend.toggleAdBlock();
+            QVERIFY(!backend.adBlockEnabled());
+        }
+        Backend reloaded(stateFile, false);
+        QVERIFY(!reloaded.adBlockEnabled());
     }
 
     void themeFallsBack() {

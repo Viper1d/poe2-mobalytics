@@ -20,6 +20,7 @@ class Backend : public QObject {
     Q_PROPERTY(double zoomFactor READ zoomFactor NOTIFY zoomFactorChanged)
     Q_PROPERTY(bool toolbarVisible READ toolbarVisible NOTIFY toolbarVisibleChanged)
     Q_PROPERTY(bool syncColorScheme READ syncColorScheme NOTIFY syncColorSchemeChanged)
+    Q_PROPERTY(bool adBlockEnabled READ adBlockEnabled NOTIFY adBlockEnabledChanged)
     Q_PROPERTY(bool webEngineEnabled READ webEngineEnabled CONSTANT)
     Q_PROPERTY(QString storageDir READ storageDir CONSTANT)
     Q_PROPERTY(QString cacheDir READ cacheDir CONSTANT)
@@ -47,6 +48,7 @@ public:
     double zoomFactor() const { return m_zoomFactor; }
     bool toolbarVisible() const { return m_toolbarVisible; }
     bool syncColorScheme() const { return m_syncColorScheme; }
+    bool adBlockEnabled() const { return m_adBlockEnabled; }
     bool webEngineEnabled() const { return m_webEngineEnabled; }
     QString storageDir() const { return m_storageDir; }
     QString cacheDir() const { return m_cacheDir; }
@@ -79,6 +81,7 @@ public:
     Q_INVOKABLE void toggleToolbar();
     Q_INVOKABLE void setToolbarVisible(bool visible);
     Q_INVOKABLE void toggleSyncColorScheme();
+    Q_INVOKABLE void toggleAdBlock();
     Q_INVOKABLE void copyCurrentUrl();
     Q_INVOKABLE bool openUrlExternally(const QUrl &url);
     Q_INVOKABLE void openCurrentInBrowser();
@@ -87,6 +90,7 @@ public:
     Q_INVOKABLE QString themeStyleScript(const QColor &background, const QColor &foreground,
                                          const QColor &accent, const QColor &selection,
                                          bool light, bool enabled) const;
+    Q_INVOKABLE QString adBlockScript(bool enabled) const;
 
 signals:
     void currentUrlChanged();
@@ -99,6 +103,7 @@ signals:
     void zoomFactorChanged();
     void toolbarVisibleChanged();
     void syncColorSchemeChanged();
+    void adBlockEnabledChanged();
     void bookmarksChanged();
     void noticeChanged();
 
@@ -124,6 +129,7 @@ private:
     double m_zoomFactor = 1.0;
     bool m_toolbarVisible = false;
     bool m_syncColorScheme = true;
+    bool m_adBlockEnabled = true;
     QVariantList m_bookmarks;
     QString m_notice;
     QTimer m_noticeTimer;

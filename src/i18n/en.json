@@ -1,5 +1,9 @@
 {
   "%Ln bookmarks": { "one": "%Ln bookmark", "other": "%Ln bookmarks" },
+  "Ad blocker disabled": "Ad blocker disabled",
+  "Ad blocker enabled": "Ad blocker enabled",
+  "Ad blocker: off": "Ad blocker: off",
+  "Ad blocker: on": "Ad blocker: on",
   "Back": "Back",
   "Back or forward": "Back or forward",
   "Bookmark or remove current page": "Bookmark or remove current page",
@@ -43,6 +47,7 @@
   "System theme sync: on": "System theme sync: on",
   "Theme sync disabled": "Theme sync disabled",
   "Theme sync enabled": "Theme sync enabled",
+  "Toggle ad blocker": "Toggle ad blocker",
   "Toggle fullscreen": "Toggle fullscreen",
   "Toggle system theme sync": "Toggle system theme sync",
   "Zoom %1%": "Zoom %1%",

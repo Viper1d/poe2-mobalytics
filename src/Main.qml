@@ -119,6 +119,7 @@ ApplicationWindow {
     Shortcut { sequence: "Ctrl+-"; onActivated: backend.zoomOut() }
     Shortcut { sequence: "Ctrl+0"; onActivated: backend.zoomReset() }
     Shortcut { sequence: "Ctrl+Shift+T"; onActivated: backend.toggleSyncColorScheme() }
+    Shortcut { sequence: "Ctrl+Shift+A"; onActivated: backend.toggleAdBlock() }
     Shortcut { sequence: "Ctrl+Shift+O"; onActivated: backend.openCurrentInBrowser() }
     Shortcut { sequence: "Ctrl+Shift+C"; onActivated: backend.copyCurrentUrl() }
     Shortcut { sequence: "F11"; onActivated: win.setWebFullscreen(!win.isFullscreen) }
@@ -298,6 +299,24 @@ ApplicationWindow {
                         ToolTip.delay: 450
                         ToolTip.text: qsTr("Bookmarks")
                         onClicked: win.bookmarksOpen = !win.bookmarksOpen
+                    }
+
+                    ToolButton {
+                        id: adBlockButton
+                        objectName: "adBlockButton"
+                        Layout.preferredWidth: 34
+                        Layout.preferredHeight: 32
+                        text: "\u2298"
+                        font.pixelSize: win.baseFontSize + 1
+                        focusPolicy: Qt.NoFocus
+                        Material.roundedScale: theme.radius
+                        Material.foreground: backend.adBlockEnabled ? theme.accent : win.mutedText
+                        ToolTip.visible: hovered
+                        ToolTip.delay: 450
+                        ToolTip.text: backend.adBlockEnabled
+                            ? qsTr("Ad blocker: on")
+                            : qsTr("Ad blocker: off")
+                        onClicked: backend.toggleAdBlock()
                     }
 
                     ToolButton {
@@ -841,6 +860,7 @@ ApplicationWindow {
                     { keys: "Ctrl+B", action: qsTr("Show or hide toolbar") },
                     { keys: "Ctrl++ / - / 0", action: qsTr("Zoom in, out, or reset") },
                     { keys: "Ctrl+Shift+T", action: qsTr("Toggle system theme sync") },
+                    { keys: "Ctrl+Shift+A", action: qsTr("Toggle ad blocker") },
                     { keys: "Ctrl+Shift+C", action: qsTr("Copy current URL") },
                     { keys: "Ctrl+Shift+O", action: qsTr("Open in default browser") },
                     { keys: "F11", action: qsTr("Toggle fullscreen") },

@@ -8,6 +8,10 @@
     "other": "%Ln إشارة مرجعية"
   },
   "Back": "رجوع",
+  "Ad blocker disabled": "تم إيقاف مانع الإعلانات",
+  "Ad blocker enabled": "تم تفعيل مانع الإعلانات",
+  "Ad blocker: off": "مانع الإعلانات: متوقف",
+  "Ad blocker: on": "مانع الإعلانات: مفعّل",
   "Back or forward": "رجوع أو للأمام",
   "Bookmark or remove current page": "إضافة أو إزالة الإشارة المرجعية للصفحة الحالية",
   "Bookmark page": "إضافة إشارة مرجعية",
@@ -50,6 +54,7 @@
   "System theme sync: on": "مزامنة سمة النظام: مفعّلة",
   "Theme sync disabled": "تم إيقاف مزامنة السمة",
   "Theme sync enabled": "تم تفعيل مزامنة السمة",
+  "Toggle ad blocker": "تبديل مانع الإعلانات",
   "Toggle fullscreen": "تبديل ملء الشاشة",
   "Toggle system theme sync": "تبديل مزامنة سمة النظام",
   "Zoom %1%": "تكبير %1%",

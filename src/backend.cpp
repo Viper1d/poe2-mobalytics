@@ -1,4 +1,5 @@
 #include "backend.h"
+#include "adblocker.h"
 
 #include <QClipboard>
 #include <QDesktopServices>
@@ -327,6 +328,13 @@ void Backend::toggleSyncColorScheme() {
     showNotice(m_syncColorScheme ? tr("Theme sync enabled") : tr("Theme sync disabled"));
 }
 
+void Backend::toggleAdBlock() {
+    m_adBlockEnabled = !m_adBlockEnabled;
+    emit adBlockEnabledChanged();
+    saveState();
+    showNotice(m_adBlockEnabled ? tr("Ad blocker enabled") : tr("Ad blocker disabled"));
+}
+
 void Backend::copyCurrentUrl() {
     if (auto *clipboard = QGuiApplication::clipboard()) {
         clipboard->setText(m_currentUrl);
@@ -403,6 +411,10 @@ QString Backend::themeStyleScript(const QColor &background, const QColor &foregr
         .arg(escaped);
 }
 
+QString Backend::adBlockScript(bool enabled) const {
+    return AdBlocker::cosmeticScript(enabled);
+}
+
 void Backend::loadState() {
     m_bookmarks = QVariantList{
         QVariantMap{{"title", QStringLiteral("PoE 2 Home")}, {"url", homeUrl()}}
@@ -423,6 +435,8 @@ void Backend::loadState() {
         m_toolbarVisible = bar.toBool(false);
     if (const auto sync = obj.value("syncColorScheme"); sync.isBool())
         m_syncColorScheme = sync.toBool(true);
+    if (const auto adblock = obj.value("adBlockEnabled"); adblock.isBool())
+        m_adBlockEnabled = adblock.toBool(true);
 
     if (const auto marks = obj.value("bookmarks"); marks.isArray()) {
         QVariantList loaded;
@@ -457,6 +471,7 @@ bool Backend::saveState() const {
         {"zoomFactor", m_zoomFactor},
         {"toolbarVisible", m_toolbarVisible},
         {"syncColorScheme", m_syncColorScheme},
+        {"adBlockEnabled", m_adBlockEnabled},
         {"bookmarks", marks},
     };
     QSaveFile file(m_stateFilePath);

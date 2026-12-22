@@ -8,6 +8,7 @@ A lightweight, keyboard-first Omarchy desktop app wrapping [mobalytics.gg/poe-2]
 
 - **Native Omarchy integration** — Follows `~/.local/state/omarchy/current/theme/colors.toml` (palette and light/dark mode), Hyprland's `decoration:rounding`, and `[font] base-size` from `~/.config/omarchy/shell.toml` live via file watchers and Hyprland's `configreloaded` socket event (no polling).
 - **Persistent browser session** — Uses a dedicated disk-backed `QQuickWebEngineProfile` so logins, cookies, and local storage persist between launches under `~/.local/share/poe2-mobalytics/webengine`.
+- **Built-in ad blocker** — Network-level `QWebEngineUrlRequestInterceptor` blocks major ad and header-bidding domains plus a cautious cosmetic pass that collapses empty `ADVERTISEMENT` rails/banners (skips Cloudflare checks and never blocks `mobalytics.gg` or sign-in hosts; toggle anytime with `Ctrl+Shift+A`).
 - **Subtle site theming** — Syncs `QStyleHints::setColorScheme` and injects a minimal, scoped scrollbar and `color-scheme` CSS bridge on `mobalytics.gg`. Skips Cloudflare challenge pages and leaves item rarity colors untouched. Toggle anytime with `Ctrl+Shift+T`.
 - **Fast navigation & tools** — Framed address bar (strictly validated `http`/`https` only), inline find-in-page bar, slide-over bookmarks drawer saved atomically with `QSaveFile`, zoom controls (`50%`–`200%`), error overlay with retry/browser fallback, and zen/fullscreen modes.
 - **Smart link handling** — Keeps `mobalytics.gg` and common sign-in/auth hosts inside the app; opens unrelated external links in your default browser.
@@ -86,6 +87,7 @@ All shortcuts avoid single bare keys so typing inside website search boxes is ne
 | `Ctrl+B` | Show or hide toolbar (hidden by default) |
 | `Ctrl++` / `Ctrl+-` / `Ctrl+0` | Zoom in, out, or reset |
 | `Ctrl+Shift+T` | Toggle system theme sync |
+| `Ctrl+Shift+A` | Toggle ad blocker |
 | `Ctrl+Shift+C` | Copy current URL |
 | `Ctrl+Shift+O` | Open current page in default browser |
 | `F11` | Toggle fullscreen |

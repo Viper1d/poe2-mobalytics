@@ -62,6 +62,10 @@ Item {
         view.runJavaScript(script)
     }
 
+    function applyAdBlock() {
+        view.runJavaScript(backend.adBlockScript(backend.adBlockEnabled))
+    }
+
     WebEngineView {
         id: view
         anchors.fill: parent
@@ -93,6 +97,7 @@ Item {
                 backend.setLoading(false)
                 backend.clearLoadError()
                 pane.applyThemeBridge()
+                pane.applyAdBlock()
             } else if (loadRequest.status === WebEngineView.LoadFailedStatus) {
                 backend.setLoading(false)
                 const msg = loadRequest.errorString && loadRequest.errorString.length > 0
@@ -146,6 +151,9 @@ Item {
         target: backend
         function onSyncColorSchemeChanged() {
             pane.applyThemeBridge()
+        }
+        function onAdBlockEnabledChanged() {
+            pane.applyAdBlock()
         }
     }
 }

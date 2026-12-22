@@ -13,6 +13,7 @@
 #include <QtWebEngineQuick/QQuickWebEngineProfile>
 #include <QtWebEngineQuick/QtWebEngineQuick>
 
+#include "adblocker.h"
 #include "backend.h"
 #include "theme.h"
 #include "translator.h"
@@ -69,6 +70,11 @@ int main(int argc, char *argv[]) {
         webProfile->setCachePath(backend.cacheDir());
         webProfile->setPersistentCookiesPolicy(QQuickWebEngineProfile::AllowPersistentCookies);
         webProfile->setHttpAcceptLanguage(translator.language());
+        auto *adBlocker = new AdBlocker(backend.adBlockEnabled(), webProfile);
+        webProfile->setUrlRequestInterceptor(adBlocker);
+        QObject::connect(&backend, &Backend::adBlockEnabledChanged, adBlocker, [adBlocker, &backend] {
+            adBlocker->setEnabled(backend.adBlockEnabled());
+        });
         QObject::connect(&translator, &Translator::changed, webProfile, [webProfile, &translator] {
             webProfile->setHttpAcceptLanguage(translator.language());
         });

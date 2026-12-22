@@ -1,5 +1,9 @@
 {
   "%Ln bookmarks": { "one": "%Ln bogmærke", "other": "%Ln bogmærker" },
+  "Ad blocker disabled": "Annonceblokering slået fra",
+  "Ad blocker enabled": "Annonceblokering slået til",
+  "Ad blocker: off": "Annonceblokering: fra",
+  "Ad blocker: on": "Annonceblokering: til",
   "Back": "Tilbage",
   "Back or forward": "Tilbage eller frem",
   "Bookmark or remove current page": "Sæt eller fjern bogmærke for denne side",
@@ -43,6 +47,7 @@
   "System theme sync: on": "Systemtemasynk: til",
   "Theme sync disabled": "Temasynk slået fra",
   "Theme sync enabled": "Temasynk slået til",
+  "Toggle ad blocker": "Slå annonceblokering til eller fra",
   "Toggle fullscreen": "Slå fuldskærm til eller fra",
   "Toggle system theme sync": "Slå systemtemasynk til eller fra",
   "Zoom %1%": "Zoom %1%",
