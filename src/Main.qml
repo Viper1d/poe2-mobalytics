@@ -125,7 +125,11 @@ ApplicationWindow {
     Shortcut { sequence: "F11"; onActivated: win.setWebFullscreen(!win.isFullscreen) }
     Shortcut { sequence: "F1"; onActivated: helpPopup.opened ? helpPopup.close() : helpPopup.open() }
     Shortcut { sequence: "Ctrl+?"; onActivated: helpPopup.opened ? helpPopup.close() : helpPopup.open() }
-    Shortcut { sequence: "Escape"; onActivated: win.handleEscape() }
+    Shortcut {
+        sequence: "Escape"
+        enabled: helpPopup.opened || win.bookmarksOpen || win.findBarOpen || addressBar.activeFocus || win.isFullscreen
+        onActivated: win.handleEscape()
+    }
     Shortcut { sequence: "Ctrl+Q"; onActivated: Qt.quit() }
     Shortcut { sequence: "Ctrl+W"; onActivated: Qt.quit() }
 
@@ -588,6 +592,7 @@ ApplicationWindow {
                             Label {
                                 Layout.fillWidth: true
                                 text: backend.loadError
+                                textFormat: Text.PlainText
                                 wrapMode: Text.Wrap
                                 font.pixelSize: win.baseFontSize
                                 color: win.mutedText
@@ -730,6 +735,7 @@ ApplicationWindow {
                                             Label {
                                                 Layout.fillWidth: true
                                                 text: modelData.title
+                                                textFormat: Text.PlainText
                                                 font.pixelSize: win.baseFontSize
                                                 color: theme.foreground
                                                 elide: Text.ElideRight
@@ -738,6 +744,7 @@ ApplicationWindow {
                                             Label {
                                                 Layout.fillWidth: true
                                                 text: modelData.url
+                                                textFormat: Text.PlainText
                                                 font.pixelSize: Math.max(10, win.baseFontSize - 3)
                                                 color: win.mutedText
                                                 elide: Text.ElideMiddle

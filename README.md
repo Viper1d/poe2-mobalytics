@@ -128,6 +128,10 @@ POE2_NO_WEBENGINE=1 omarchy agent look app --language ar --keys "Ctrl+Shift+B" -
 
 ## Changelog
 
+### v0.1.4 — 2027-01-01
+- Scoped the `Escape` shortcut so it only intercepts when a help overlay, bookmarks drawer, find bar, address bar focus, or fullscreen mode is active, letting `Escape` pass through to in-page modals on `mobalytics.gg`.
+- Set `textFormat: Text.PlainText` on labels displaying external/dynamic text (load errors, bookmark titles, and bookmark URLs) to prevent unintended rich-text interpretation.
+
 ### v0.1.3 — 2027-01-01
 - Updated the keyboard shortcuts overlay (`F1` / `Ctrl+?`) to include `Ctrl+=`, `Escape`, and `Ctrl+W`, with Danish and Arabic translations.
 - Surfaced a user notice (`Could not save settings`) whenever persisting state fails, and re-translated active load errors live on Omarchy language switches.
