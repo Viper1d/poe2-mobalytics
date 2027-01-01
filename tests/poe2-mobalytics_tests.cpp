@@ -236,7 +236,7 @@ private slots:
         QTemporaryDir dir;
         Backend backend(dir.filePath("state.json"), false);
         const QString enabled = backend.themeStyleScript(
-            QColor("#101112"), QColor("#c8cacc"), QColor("#e68e0d"), QColor("#2a2c30"), false, true);
+            QColor("#101112"), QColor("#e68e0d"), QColor("#2a2c30"), false, true);
         QVERIFY(enabled.contains("color-scheme:dark"));
         QVERIFY(enabled.contains("#101112"));
         QVERIFY(enabled.contains("#e68e0d"));
@@ -244,9 +244,75 @@ private slots:
         QVERIFY(enabled.contains("mobalytics.gg"));
 
         const QString disabled = backend.themeStyleScript(
-            QColor("#101112"), QColor("#c8cacc"), QColor("#e68e0d"), QColor("#2a2c30"), false, false);
+            QColor("#101112"), QColor("#e68e0d"), QColor("#2a2c30"), false, false);
         QVERIFY(disabled.contains(".remove()"));
         QVERIFY(!disabled.contains("color-scheme"));
+    }
+
+    void backendNoticesSaveFailureAndRefusesSymlinkDir() {
+        QTemporaryDir dir;
+        // Using a regular file as the parent path makes QSaveFile fail even as root.
+        const QString blocker = dir.filePath("blocker");
+        QVERIFY(write(blocker, "not-a-dir"));
+
+        Backend backend(blocker + "/state.json", false);
+        backend.zoomIn();
+        QCOMPARE(backend.zoomFactor(), 1.1);
+        QCOMPARE(backend.notice(), QString("Could not save settings"));
+
+        backend.clearNotice();
+        backend.toggleToolbar();
+        QCOMPARE(backend.notice(), QString("Could not save settings"));
+
+        backend.clearNotice();
+        backend.toggleBookmark();
+        QCOMPARE(backend.notice(), QString("Could not save settings"));
+
+        // ensurePrivateDir must not follow a symlink and alter its target's permissions.
+        const QString targetDir = dir.filePath("target");
+        QVERIFY(QDir().mkpath(targetDir));
+        const QFileDevice::Permissions originalPerms =
+            QFileDevice::ReadOwner | QFileDevice::WriteOwner | QFileDevice::ExeOwner
+            | QFileDevice::ReadGroup | QFileDevice::ExeGroup
+            | QFileDevice::ReadOther | QFileDevice::ExeOther;
+        QVERIFY(QFile::setPermissions(targetDir, originalPerms));
+        const auto permsBefore = QFileInfo(targetDir).permissions();
+        QVERIFY(permsBefore.testFlag(QFileDevice::ReadOther));
+        const QString linkDir = dir.filePath("link");
+        QVERIFY(QFile::link(targetDir, linkDir));
+
+        Backend symlinkBackend(linkDir + "/state.json", false);
+        QCOMPARE(QFileInfo(targetDir).permissions(), permsBefore);
+    }
+
+    void backendRetranslatesLoadErrors() {
+        QTemporaryDir dir;
+        QVERIFY(write(dir.filePath("language"), "en\n"));
+        Translator translator(dir.filePath("language"));
+        QCoreApplication::installTranslator(&translator);
+
+        Backend backend(dir.filePath("state.json"), false);
+        connect(&translator, &Translator::changed, &backend, &Backend::retranslate);
+
+        backend.reportInvalidAddressError();
+        QCOMPARE(backend.loadError(), QString("Enter a valid http or https address"));
+
+        QVERIFY(write(dir.filePath("language"), "da\n"));
+        QTRY_COMPARE(backend.loadError(), QString("Indtast en gyldig http- eller https-adresse"));
+
+        backend.reportLoadFailed("", QUrl("https://mobalytics.gg/poe-2"));
+        QCOMPARE(backend.loadError(), QString("Kunne ikke indlæse https://mobalytics.gg/poe-2"));
+
+        QVERIFY(write(dir.filePath("language"), "en\n"));
+        QTRY_COMPARE(backend.loadError(), QString("Could not load https://mobalytics.gg/poe-2"));
+
+        backend.reportLoadFailed("ERR_CONNECTION_REFUSED", QUrl("https://mobalytics.gg/poe-2"));
+        QCOMPARE(backend.loadError(), QString("ERR_CONNECTION_REFUSED"));
+        QVERIFY(write(dir.filePath("language"), "da\n"));
+        QTRY_COMPARE(translator.language(), QString("da"));
+        QCOMPARE(backend.loadError(), QString("ERR_CONNECTION_REFUSED"));
+
+        QCoreApplication::removeTranslator(&translator);
     }
 
     void adBlockerBlocksAdsAndProtectsSite() {

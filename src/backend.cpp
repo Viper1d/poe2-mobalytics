@@ -28,13 +28,20 @@ double roundZoom(double value) {
 }
 
 bool ensurePrivateDir(const QString &path) {
-    if (path.isEmpty())
+    const QString cleaned = QDir::cleanPath(path);
+    if (cleaned.isEmpty() || cleaned == ".")
         return false;
-    QDir dir(path);
-    if (!dir.exists() && !dir.mkpath("."))
+    QFileInfo info(cleaned);
+    if (info.isSymLink())
         return false;
-    QFile::setPermissions(path, QFile::ReadOwner | QFile::WriteOwner | QFile::ExeOwner);
-    return true;
+    if (!info.exists()) {
+        if (!QDir().mkpath(cleaned))
+            return false;
+        info.refresh();
+    }
+    if (info.isSymLink() || !info.isDir())
+        return false;
+    return QFile::setPermissions(cleaned, QFile::ReadOwner | QFile::WriteOwner | QFile::ExeOwner);
 }
 
 } // namespace
@@ -149,16 +156,61 @@ void Backend::setLoadProgress(int value) {
 
 void Backend::reportLoadError(const QString &message) {
     const QString cleaned = message.trimmed();
-    if (m_loadError == cleaned)
+    if (cleaned.isEmpty()) {
+        clearLoadError();
         return;
-    m_loadError = cleaned;
-    emit loadErrorChanged();
+    }
+    m_loadErrorKind = LoadErrorKind::Raw;
+    m_loadErrorArg = cleaned;
+    updateLoadError();
+}
+
+void Backend::reportInvalidAddressError() {
+    m_loadErrorKind = LoadErrorKind::InvalidAddress;
+    m_loadErrorArg.clear();
+    updateLoadError();
+}
+
+void Backend::reportLoadFailed(const QString &errorString, const QUrl &url) {
+    const QString cleaned = errorString.trimmed();
+    if (!cleaned.isEmpty()) {
+        m_loadErrorKind = LoadErrorKind::Raw;
+        m_loadErrorArg = cleaned;
+    } else {
+        m_loadErrorKind = LoadErrorKind::CouldNotLoadUrl;
+        m_loadErrorArg = url.toString();
+    }
+    updateLoadError();
 }
 
 void Backend::clearLoadError() {
-    if (m_loadError.isEmpty())
+    m_loadErrorKind = LoadErrorKind::None;
+    m_loadErrorArg.clear();
+    updateLoadError();
+}
+
+void Backend::retranslate() {
+    updateLoadError();
+}
+
+void Backend::updateLoadError() {
+    QString next;
+    switch (m_loadErrorKind) {
+    case LoadErrorKind::None:
+        break;
+    case LoadErrorKind::Raw:
+        next = m_loadErrorArg;
+        break;
+    case LoadErrorKind::InvalidAddress:
+        next = tr("Enter a valid http or https address");
+        break;
+    case LoadErrorKind::CouldNotLoadUrl:
+        next = tr("Could not load %1").arg(m_loadErrorArg);
+        break;
+    }
+    if (m_loadError == next)
         return;
-    m_loadError.clear();
+    m_loadError = next;
     emit loadErrorChanged();
 }
 
@@ -244,11 +296,11 @@ bool Backend::isBookmarked(const QString &url) const {
 
 void Backend::toggleBookmark() {
     if (currentBookmarked()) {
-        if (removeBookmark(m_currentUrl))
+        if (removeBookmark(m_currentUrl) && m_lastSaveOk)
             showNotice(tr("Removed bookmark"));
     } else {
         const QString title = m_pageTitle.isEmpty() ? displayHost() : m_pageTitle;
-        if (addBookmark(title, m_currentUrl))
+        if (addBookmark(title, m_currentUrl) && m_lastSaveOk)
             showNotice(tr("Bookmarked page"));
     }
 }
@@ -263,7 +315,7 @@ bool Backend::addBookmark(const QString &title, const QString &url) {
     const QString label = title.trimmed().isEmpty() ? normalized.host() : title.trimmed();
     m_bookmarks.append(QVariantMap{{"title", label}, {"url", key}});
     emit bookmarksChanged();
-    saveState();
+    persistState();
     return true;
 }
 
@@ -273,7 +325,7 @@ bool Backend::removeBookmark(const QString &url) {
         if (m_bookmarks[i].toMap().value("url").toString() == target) {
             m_bookmarks.removeAt(i);
             emit bookmarksChanged();
-            saveState();
+            persistState();
             return true;
         }
     }
@@ -286,8 +338,8 @@ void Backend::zoomIn() {
         return;
     m_zoomFactor = next;
     emit zoomFactorChanged();
-    saveState();
-    showNotice(tr("Zoom %1%").arg(qRound(m_zoomFactor * 100)));
+    if (persistState())
+        showNotice(tr("Zoom %1%").arg(qRound(m_zoomFactor * 100)));
 }
 
 void Backend::zoomOut() {
@@ -296,8 +348,8 @@ void Backend::zoomOut() {
         return;
     m_zoomFactor = next;
     emit zoomFactorChanged();
-    saveState();
-    showNotice(tr("Zoom %1%").arg(qRound(m_zoomFactor * 100)));
+    if (persistState())
+        showNotice(tr("Zoom %1%").arg(qRound(m_zoomFactor * 100)));
 }
 
 void Backend::zoomReset() {
@@ -305,8 +357,8 @@ void Backend::zoomReset() {
         return;
     m_zoomFactor = 1.0;
     emit zoomFactorChanged();
-    saveState();
-    showNotice(tr("Zoom 100%"));
+    if (persistState())
+        showNotice(tr("Zoom 100%"));
 }
 
 void Backend::toggleToolbar() {
@@ -318,21 +370,21 @@ void Backend::setToolbarVisible(bool visible) {
         return;
     m_toolbarVisible = visible;
     emit toolbarVisibleChanged();
-    saveState();
+    persistState();
 }
 
 void Backend::toggleSyncColorScheme() {
     m_syncColorScheme = !m_syncColorScheme;
     emit syncColorSchemeChanged();
-    saveState();
-    showNotice(m_syncColorScheme ? tr("Theme sync enabled") : tr("Theme sync disabled"));
+    if (persistState())
+        showNotice(m_syncColorScheme ? tr("Theme sync enabled") : tr("Theme sync disabled"));
 }
 
 void Backend::toggleAdBlock() {
     m_adBlockEnabled = !m_adBlockEnabled;
     emit adBlockEnabledChanged();
-    saveState();
-    showNotice(m_adBlockEnabled ? tr("Ad blocker enabled") : tr("Ad blocker disabled"));
+    if (persistState())
+        showNotice(m_adBlockEnabled ? tr("Ad blocker enabled") : tr("Ad blocker disabled"));
 }
 
 void Backend::copyCurrentUrl() {
@@ -361,15 +413,21 @@ void Backend::clearNotice() {
     emit noticeChanged();
 }
 
+bool Backend::persistState() {
+    m_lastSaveOk = saveState();
+    if (!m_lastSaveOk)
+        showNotice(tr("Could not save settings"));
+    return m_lastSaveOk;
+}
+
 void Backend::showNotice(const QString &message) {
     m_notice = message;
     emit noticeChanged();
     m_noticeTimer.start();
 }
 
-QString Backend::themeStyleScript(const QColor &background, const QColor &foreground,
-                                  const QColor &accent, const QColor &selection,
-                                  bool light, bool enabled) const {
+QString Backend::themeStyleScript(const QColor &background, const QColor &accent,
+                                  const QColor &selection, bool light, bool enabled) const {
     if (!enabled) {
         return QStringLiteral(
             "(function(){"
@@ -379,7 +437,6 @@ QString Backend::themeStyleScript(const QColor &background, const QColor &foregr
     }
 
     const QString bg = safeHex(background, light ? "#f5f5f5" : "#101112");
-    const QString fg = safeHex(foreground, light ? "#202020" : "#c8cacc");
     const QString acc = safeHex(accent, "#e68e0d");
     const QString sel = safeHex(selection, light ? "#dcdcdc" : "#2a2c30");
     const QString scheme = light ? QStringLiteral("light") : QStringLiteral("dark");
@@ -395,7 +452,6 @@ QString Backend::themeStyleScript(const QColor &background, const QColor &foregr
         "::-webkit-scrollbar-thumb:hover{background:%4;}"
         "::selection{background:%4;color:%2;}")
         .arg(scheme, bg, sel, acc);
-    Q_UNUSED(fg);
 
     const QString escaped = QString(css).replace('\\', "\\\\").replace('\'', "\\'");
     return QStringLiteral(

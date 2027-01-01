@@ -85,7 +85,7 @@ All shortcuts avoid single bare keys so typing inside website search boxes is ne
 | `Ctrl+D` | Bookmark or remove current page |
 | `Ctrl+Shift+B` | Show or hide bookmarks drawer |
 | `Ctrl+B` | Show or hide toolbar (hidden by default) |
-| `Ctrl++` / `Ctrl+-` / `Ctrl+0` | Zoom in, out, or reset |
+| `Ctrl++` / `Ctrl+=` / `Ctrl+-` / `Ctrl+0` | Zoom in, out, or reset |
 | `Ctrl+Shift+T` | Toggle system theme sync |
 | `Ctrl+Shift+A` | Toggle ad blocker |
 | `Ctrl+Shift+C` | Copy current URL |
@@ -111,7 +111,7 @@ Set `POE2_NO_WEBENGINE=1` to launch only the native QML shell without initializi
 # Lint QML
 /usr/lib/qt6/bin/qmllint --unqualified disable src/*.qml
 
-# Build and run the offscreen test suite (17 tests)
+# Build and run the offscreen test suite
 bin/test
 
 # Inspect UI offscreen across themes and languages
@@ -127,6 +127,11 @@ POE2_NO_WEBENGINE=1 omarchy agent look app --language ar --keys "Ctrl+Shift+B" -
 - **Browser alternative:** If you ever prefer a standard Chromium `--app=` window sharing your browser extensions and profile instead, you can use `omarchy webapp install "PoE 2 Mobalytics" https://mobalytics.gg/poe-2`.
 
 ## Changelog
+
+### v0.1.3 — 2027-01-01
+- Updated the keyboard shortcuts overlay (`F1` / `Ctrl+?`) to include `Ctrl+=`, `Escape`, and `Ctrl+W`, with Danish and Arabic translations.
+- Surfaced a user notice (`Could not save settings`) whenever persisting state fails, and re-translated active load errors live on Omarchy language switches.
+- Hardened private directory setup against symlink paths, removed the unused `Qt6::DBus` CMake dependency and unused `foreground` parameter in `themeStyleScript()`, and expanded the offscreen test suite (20/20 passing on Omarchy 4.6.3-1).
 
 ### v0.1.2 — 2026-12-22
 - Added a built-in network-level and cosmetic ad blocker (`Ctrl+Shift+A`, on by default), blocking major ad, header-bidding, and tracker domains before they load while keeping `mobalytics.gg`, Cloudflare checks, and sign-in hosts untouched.

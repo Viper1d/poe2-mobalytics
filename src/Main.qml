@@ -49,7 +49,7 @@ ApplicationWindow {
     function navigateInput(raw) {
         const target = backend.normalizeUrl(raw)
         if (!target.toString().length) {
-            backend.reportLoadError(qsTr("Enter a valid http or https address"))
+            backend.reportInvalidAddressError()
             return
         }
         backend.clearLoadError()
@@ -858,21 +858,22 @@ ApplicationWindow {
                     { keys: "Ctrl+D", action: qsTr("Bookmark or remove current page") },
                     { keys: "Ctrl+Shift+B", action: qsTr("Show or hide bookmarks") },
                     { keys: "Ctrl+B", action: qsTr("Show or hide toolbar") },
-                    { keys: "Ctrl++ / - / 0", action: qsTr("Zoom in, out, or reset") },
+                    { keys: "Ctrl++ / = / - / 0", action: qsTr("Zoom in, out, or reset") },
                     { keys: "Ctrl+Shift+T", action: qsTr("Toggle system theme sync") },
                     { keys: "Ctrl+Shift+A", action: qsTr("Toggle ad blocker") },
                     { keys: "Ctrl+Shift+C", action: qsTr("Copy current URL") },
                     { keys: "Ctrl+Shift+O", action: qsTr("Open in default browser") },
                     { keys: "F11", action: qsTr("Toggle fullscreen") },
                     { keys: "F1 / Ctrl+?", action: qsTr("Show or hide the shortcuts") },
-                    { keys: "Ctrl+Q", action: qsTr("Quit") }
+                    { keys: "Escape", action: qsTr("Close overlay, find bar, or fullscreen") },
+                    { keys: "Ctrl+Q / Ctrl+W", action: qsTr("Quit") }
                 ]
                 delegate: RowLayout {
                     required property var modelData
                     spacing: 24
 
                     Label {
-                        Layout.preferredWidth: 140
+                        Layout.preferredWidth: Math.max(150, win.baseFontSize * 12)
                         text: modelData.keys
                         color: theme.accent
                         font.bold: true

@@ -63,7 +63,10 @@ public:
     Q_INVOKABLE void setLoading(bool value);
     Q_INVOKABLE void setLoadProgress(int value);
     Q_INVOKABLE void reportLoadError(const QString &message);
+    Q_INVOKABLE void reportInvalidAddressError();
+    Q_INVOKABLE void reportLoadFailed(const QString &errorString, const QUrl &url);
     Q_INVOKABLE void clearLoadError();
+    Q_INVOKABLE void retranslate();
 
     Q_INVOKABLE QUrl normalizeUrl(const QString &input) const;
     Q_INVOKABLE bool isAllowedNavigation(const QUrl &url) const;
@@ -87,9 +90,8 @@ public:
     Q_INVOKABLE void openCurrentInBrowser();
     Q_INVOKABLE void clearNotice();
 
-    Q_INVOKABLE QString themeStyleScript(const QColor &background, const QColor &foreground,
-                                         const QColor &accent, const QColor &selection,
-                                         bool light, bool enabled) const;
+    Q_INVOKABLE QString themeStyleScript(const QColor &background, const QColor &accent,
+                                         const QColor &selection, bool light, bool enabled) const;
     Q_INVOKABLE QString adBlockScript(bool enabled) const;
 
 signals:
@@ -108,8 +110,17 @@ signals:
     void noticeChanged();
 
 private:
+    enum class LoadErrorKind {
+        None,
+        Raw,
+        InvalidAddress,
+        CouldNotLoadUrl,
+    };
+
     void loadState();
     bool saveState() const;
+    bool persistState();
+    void updateLoadError();
     void showNotice(const QString &message);
     static bool hostMatches(const QString &host, const QString &domain);
     static QString safeHex(const QColor &color, const QString &fallback);
@@ -125,12 +136,15 @@ private:
     bool m_canGoForward = false;
     bool m_loading = false;
     int m_loadProgress = 0;
+    LoadErrorKind m_loadErrorKind = LoadErrorKind::None;
+    QString m_loadErrorArg;
     QString m_loadError;
     double m_zoomFactor = 1.0;
     bool m_toolbarVisible = false;
     bool m_syncColorScheme = true;
     bool m_adBlockEnabled = true;
     QVariantList m_bookmarks;
+    bool m_lastSaveOk = true;
     QString m_notice;
     QTimer m_noticeTimer;
 };

@@ -53,7 +53,6 @@ Item {
     function applyThemeBridge() {
         const script = backend.themeStyleScript(
             theme.background,
-            theme.foreground,
             theme.accent,
             theme.colors.selection,
             theme.light,
@@ -106,10 +105,7 @@ Item {
                 pane.applyAdBlock()
             } else if (loadRequest.status === WebEngineView.LoadFailedStatus) {
                 backend.setLoading(false)
-                const msg = loadRequest.errorString && loadRequest.errorString.length > 0
-                    ? loadRequest.errorString
-                    : qsTr("Could not load %1").arg(loadRequest.url.toString())
-                backend.reportLoadError(msg)
+                backend.reportLoadFailed(loadRequest.errorString || "", loadRequest.url)
             } else if (loadRequest.status === WebEngineView.LoadStoppedStatus) {
                 backend.setLoading(false)
             }

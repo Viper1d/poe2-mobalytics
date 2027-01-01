@@ -9,7 +9,7 @@ if(NOT CMAKE_BUILD_TYPE)
   set(CMAKE_BUILD_TYPE Release)
 endif()
 
-find_package(Qt6 REQUIRED COMPONENTS Core Gui Network Qml Quick QuickControls2 WebEngineQuick DBus Test)
+find_package(Qt6 REQUIRED COMPONENTS Core Gui Network Qml Quick QuickControls2 WebEngineQuick Test)
 
 # Everything but main.cpp, shared by the app and the tests, so each source
 # compiles once and a new file in src/ needs no line here.
@@ -18,7 +18,7 @@ list(REMOVE_ITEM poe2-mobalytics_sources ${CMAKE_SOURCE_DIR}/src/main.cpp)
 add_library(poe2-mobalytics_core STATIC ${poe2-mobalytics_sources})
 target_include_directories(poe2-mobalytics_core PUBLIC src)
 target_link_libraries(poe2-mobalytics_core PUBLIC
-  Qt6::Core Qt6::Gui Qt6::Network Qt6::Qml Qt6::Quick Qt6::QuickControls2 Qt6::WebEngineQuick Qt6::DBus)
+  Qt6::Core Qt6::Gui Qt6::Network Qt6::Qml Qt6::Quick Qt6::QuickControls2 Qt6::WebEngineQuick)
 target_compile_options(poe2-mobalytics_core PUBLIC -Wall -Wextra)
 
 add_executable(poe2-mobalytics src/main.cpp src/resources.qrc)
